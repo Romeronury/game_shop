@@ -1,0 +1,12 @@
+GAME SHOP 2.0 - MEJORAS QR + TEMA CLARO/OSCURO + 5 MINUTOS
+
+1. Haz respaldo de tu proyecto actual.
+2. Copia los archivos de este ZIP a la carpeta del proyecto donde está app.py, respetando templates/ y static/. Reemplaza solamente los archivos indicados.
+3. NO reemplaces .env ni .git. No cambies tu conexión Atlas o GitHub.
+4. En tu entorno virtual: python -m pip install -r requirements.txt
+5. Prueba localmente: python app.py (si tu configuración actual usa otro comando, mantenlo).
+6. Inicia sesión, crea una reserva de 5 minutos, confirma la compra y abre Mis compras. Verifica el QR en otro dispositivo usando la URL pública de Render.
+7. Los pedidos antiguos siguen visibles pero no reciben QR retroactivo.
+8. Si funciona, ejecuta git status, git add app.py reservas_temporales.py requirements.txt templates/base.html templates/mis_compras.html templates/verificar_pedido.html static/estilos.css, git commit -m "Agregar QR y tema claro oscuro", git push origin main. Comprueba la rama real antes de hacer push.
+9. Render: comprueba el deploy y prueba QR en https público. No subas .env, .venv ni contraseñas.
+NOTA: No se ha probado contra MongoDB Atlas real. La aplicación usa transacciones MongoDB en reservas.

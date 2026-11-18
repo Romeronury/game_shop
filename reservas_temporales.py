@@ -2,6 +2,7 @@
 """Reservas temporales del carrito de Game Shop 2.0."""
 
 from datetime import datetime, timedelta, timezone
+import secrets
 from bson import ObjectId
 from pymongo import ReturnDocument
 
@@ -290,7 +291,8 @@ def confirmar_carrito(
                 "items": items,
                 "total": reserva["total"],
                 "fecha": fecha,
-                "estado": "Simulada"
+                "estado": "Simulada",
+                "qr_token": secrets.token_hex(32)
             },
             session=sesion
         )

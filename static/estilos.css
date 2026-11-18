@@ -2,3 +2,14 @@
 
 /* Cuenta, carrito y compras */
 .auth-panel{max-width:570px;margin:0 auto;padding:34px;background:var(--panel);border:1px solid var(--border);border-radius:16px}.auth-form{display:grid;gap:19px;margin:24px 0}.auth-form label{font-weight:700}.auth-form input{display:block;width:100%;margin-top:8px;padding:13px 15px;background:#101119;border:1px solid #3b3b49;border-radius:9px;color:var(--text)}.auth-form input:focus{outline:2px solid var(--accent)}.accent-link{color:var(--accent)}.flash{max-width:1100px;margin:15px auto;padding:13px 20px;border-radius:10px;background:#252a22;border:1px solid #618f2c}.flash.error{background:#38202a;border-color:#a34755}.nav-user{font-size:13px;color:var(--accent)}.nav-button{background:transparent;color:#ddd;border:0;padding:0;font-size:14px}.cart-items{display:grid;gap:12px}.cart-item{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px}.cart-item h3{margin:0}.cart-item p{margin:6px 0}.cart-total{margin-top:24px;padding:25px;background:var(--panel);border:1px solid var(--border);border-radius:14px}.order{margin:16px 0}.order-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.order-head span{color:var(--muted)}button:disabled{opacity:.45;cursor:not-allowed}.topbar nav{align-items:center}
+
+/* Tema claro y comprobante QR */
+html[data-theme="light"]{--bg:#f5f6fa;--panel:#fff;--panel2:#eceef4;--text:#171a25;--muted:#50586b;--accent:#3a7100;--border:#d9dde7;color-scheme:light}
+html[data-theme="light"] .topbar{background:#fff}
+html[data-theme="light"] nav a,html[data-theme="light"] .nav-button{color:#242938}
+html[data-theme="light"] .hero{background:linear-gradient(120deg,#e9e1ff,#eaf4e4)}
+html[data-theme="light"] .hero p,html[data-theme="light"] .description p{color:#3a4052}
+html[data-theme="light"] .filters input,html[data-theme="light"] .filters select,html[data-theme="light"] .form-grid input,html[data-theme="light"] .form-grid select,html[data-theme="light"] .form-grid textarea,html[data-theme="light"] .auth-form input{background:#fff;color:#171a25;border-color:#cbd0da}
+html[data-theme="light"] .btn.outline{background:#fff;color:#171a25;border-color:#abb2c0}
+.theme-toggle{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:9px;padding:7px 12px;white-space:nowrap}
+.qr-order{margin-top:18px;padding:15px;border:1px solid var(--border);border-radius:12px;max-width:290px}.qr-order img{display:block;background:white;padding:8px;border-radius:8px;max-width:100%;height:auto}

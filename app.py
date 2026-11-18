@@ -5,9 +5,12 @@ import secrets
 from datetime import datetime, timezone
 from functools import wraps
 from urllib.parse import urlparse
+from io import BytesIO
+import qrcode
 
 from flask import (
     Flask, render_template, request, redirect,
+    send_file,
     url_for, abort, jsonify, session, flash
 )
 from pymongo import MongoClient
@@ -64,7 +67,7 @@ pedidos = base_datos["pedidos"]
 reservas = base_datos["reservas"]
 movimientos_stock = base_datos["movimientos_stock"]
 
-RESERVA_SEGUNDOS = 60
+RESERVA_SEGUNDOS = 300
 
 CATEGORIAS = [
     "Acción", "Aventura", "Terror", "Carreras",
@@ -569,7 +572,7 @@ def carrito_reservar():
         flash(error, "error")
     else:
         flash(
-            "Carrito reservado durante 60 segundos.",
+            "Carrito reservado durante 5 minutos.",
             "ok"
         )
 
@@ -692,6 +695,37 @@ def mis_compras():
         "mis_compras.html",
         pedidos=lista
     )
+
+
+@app.route("/pedido/qr/<token>")
+@login_required
+def pedido_qr(token):
+    if not re.fullmatch(r"[0-9a-f]{64}", token):
+        abort(404)
+    pedido = pedidos.find_one({
+        "qr_token": token,
+        "usuario_id": ObjectId(session["usuario_id"])
+    })
+    if not pedido:
+        abort(404)
+    enlace = url_for("verificar_pedido", token=token, _external=True)
+    imagen = qrcode.make(enlace)
+    salida = BytesIO()
+    imagen.save(salida, format="PNG")
+    salida.seek(0)
+    respuesta = send_file(salida, mimetype="image/png")
+    respuesta.headers["Cache-Control"] = "private, no-store"
+    return respuesta
+
+
+@app.route("/verificar-pedido/<token>")
+def verificar_pedido(token):
+    if not re.fullmatch(r"[0-9a-f]{64}", token):
+        abort(404)
+    pedido = pedidos.find_one({"qr_token": token})
+    if not pedido:
+        abort(404)
+    return render_template("verificar_pedido.html", pedido=pedido)
 
 
 @app.route("/")
