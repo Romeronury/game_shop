@@ -34,3 +34,6 @@ Las imágenes deben ser enlaces públicos directos. No se incluyen portadas con 
 **Nota:** esta versión usa base `game_shop` y colección `videojuegos`, distintas de la antigua base `escuela_practica` / `alumnos`. No migra registros antiguos.
 
 **Aviso:** proyecto educativo; los botones de compra/descarga reales no están implementados. El catálogo es de demostración. Para una tienda real hacen falta autenticación, autorización, pagos y gestión de derechos de imágenes.
+
+## SmartPass 360
+Copia tu .env original (MONGO_URI, SECRET_KEY, ADMIN_EMAIL). Instala con pip install -r requirements.txt y ejecuta python app.py. Los pases nuevos vencen en 48 horas; los pedidos antiguos no se activan automáticamente. El administrador valida en /escaner y consulta /tablero. Cancelar un pase no cancela la compra ni devuelve stock. La cámara requiere HTTPS y BarcodeDetector; existe entrada manual. La PWA muestra una pantalla sin conexión, no valida offline.

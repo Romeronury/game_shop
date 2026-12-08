@@ -1,5 +1,8 @@
 
 import os
+from dotenv import load_dotenv
+load_dotenv()
+from smartpass import actualizar_vencidos, validar
 import re
 import secrets
 from datetime import datetime, timezone
@@ -683,6 +686,7 @@ def carrito_estado():
 @app.route("/mis-compras")
 @login_required
 def mis_compras():
+    actualizar_vencidos(pedidos)
     lista = list(
         pedidos.find({
             "usuario_id": ObjectId(
@@ -698,13 +702,11 @@ def mis_compras():
 
 
 @app.route("/pedido/qr/<token>")
-@login_required
 def pedido_qr(token):
     if not re.fullmatch(r"[0-9a-f]{64}", token):
         abort(404)
     pedido = pedidos.find_one({
-        "qr_token": token,
-        "usuario_id": ObjectId(session["usuario_id"])
+        "qr_token": token
     })
     if not pedido:
         abort(404)
@@ -720,6 +722,7 @@ def pedido_qr(token):
 
 @app.route("/verificar-pedido/<token>")
 def verificar_pedido(token):
+    actualizar_vencidos(pedidos)
     if not re.fullmatch(r"[0-9a-f]{64}", token):
         abort(404)
     pedido = pedidos.find_one({"qr_token": token})
@@ -984,6 +987,48 @@ def error_http(error):
         mensaje=error.description
     ), error.code
 
+
+@app.route('/escaner')
+@admin_required
+def escaner():
+    return render_template('escaner.html')
+
+@app.post('/api/validar-pase')
+def validar_pase():
+    if not es_administrador():
+        return jsonify(estado='ACCESO DENEGADO'),403
+    token=session.get('csrf_token','')
+    if not token or not secrets.compare_digest(request.headers.get('X-CSRF-Token',''),token):
+        return jsonify(estado='CSRF INVALIDO'),400
+    datos=request.get_json(silent=True) or {}
+    valor=datos.get('valor','') if isinstance(datos,dict) else ''
+    if not isinstance(valor,str):
+        return jsonify(estado='INVALIDO'),400
+    resultado,codigo=validar(pedidos,valor,session['usuario_id'])
+    return jsonify(resultado),codigo
+
+@app.post('/pase/cancelar/<token>')
+@admin_required
+def cancelar_pase(token):
+    actualizar_vencidos(pedidos)
+    resultado=pedidos.update_one({'qr_token':token,'estado_pase':'ACTIVO','pase_vence_en':{'$gt':ahora()}},{'$set':{'estado_pase':'CANCELADO','cancelado_en':ahora()}})
+    flash('Pase cancelado; la compra permanece registrada.' if resultado.modified_count else 'El pase no está activo.','info')
+    return redirect(url_for('tablero'))
+
+@app.get('/tablero')
+@admin_required
+def tablero():
+    actualizar_vencidos(pedidos)
+    estados={e:pedidos.count_documents({'estado_pase':e}) for e in ['ACTIVO','UTILIZADO','CANCELADO','VENCIDO']}
+    ultimos=list(pedidos.find({'estado_pase':'UTILIZADO'}).sort('validado_en',-1).limit(20))
+    activos=list(pedidos.find({'estado_pase':'ACTIVO'}).sort('fecha',-1).limit(50))
+    return render_template('tablero.html',estados=estados,total=sum(estados.values()),ultimos=ultimos,activos=activos)
+
+@app.get('/sw.js')
+def service_worker():
+    respuesta=app.send_static_file('sw.js')
+    respuesta.headers['Cache-Control']='no-cache'
+    return respuesta
 
 if __name__ == "__main__":
     app.run(

@@ -292,7 +292,10 @@ def confirmar_carrito(
                 "total": reserva["total"],
                 "fecha": fecha,
                 "estado": "Simulada",
-                "qr_token": secrets.token_hex(32)
+                "qr_token": secrets.token_hex(32),
+                "folio_publico": "GS-" + str(pedido_id).upper(),
+                "estado_pase": "ACTIVO",
+                "pase_vence_en": fecha + timedelta(hours=48)
             },
             session=sesion
         )
